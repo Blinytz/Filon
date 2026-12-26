@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Le Filon</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#1c0b30">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png">
+<style>body{margin:0;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;background:#1c0b30;color:#fff1e4;font:17px/1.5 system-ui,sans-serif;text-align:center}img{width:120px;border-radius:28px}h1,p{margin:0}a,button{display:block;box-sizing:border-box;min-width:240px;padding:14px 20px;border:0;border-radius:14px;background:#ffa45c;color:#2a0a2c;font:inherit;font-weight:700;text-decoration:none}[hidden]{display:none}</style></head>
+<body><img src="icone-192.png" alt=""><h1>Le Filon</h1><p id="t">Ouverture…</p><button id="i" hidden>Installer l’appli</button><a id="o" href="https://claude.ai/artifact/28LLDF8adMJjZSVLsa6VuA">Ouvrir Le Filon</a>
+<script>
+const $=i=>document.getElementById(i);let p;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if(matchMedia('(display-mode: standalone)').matches){
+ // Au lancement depuis l'icône : ouvre Le Filon. Au retour arrière, la page reste affichée.
+ if(!sessionStorage.getItem('ouvert')){sessionStorage.setItem('ouvert','1');location.href=$('o').href}
+ else $('t').textContent='Touche le bouton pour revenir au jeu.';
+}else $('t').textContent='Installe l’appli, puis lance-la depuis son icône.';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e;$('i').hidden=false});
+$('i').onclick=()=>{p.prompt();$('i').hidden=true};
+addEventListener('appinstalled',()=>$('t').textContent='Installée. Lance-la depuis son icône.');
+</script></body></html>
