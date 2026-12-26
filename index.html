@@ -73,7 +73,7 @@ dt{font-size:13px;color:var(--mut)}dd{margin:0;font-weight:750;line-height:1.25}
 <section id="v-file"><div id="deck"></div><div id="mot" class="bloc" style="margin-top:14px" hidden></div>
 <h2 id="suiteT" hidden>Ensuite</h2><div id="suite" class="liste"></div></section>
 <style>
-.liste{display:grid;gap:8px}.liste>.jeu.fini{opacity:.6}
+.cons{white-space:pre-line}.liste{display:grid;gap:8px}.liste>.jeu.fini{opacity:.6}
 .jeu{background:var(--pan);border-radius:16px;padding:0}
 .jeu summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:60px}
 .jeu summary::-webkit-details-marker{display:none}
@@ -243,9 +243,9 @@ function carte(j,suiv){
  const u=url(j.url),ici=cours()===j.id,c=cout(j),su=suiv&&url(suiv.url),sms=j.type==='sms'&&j.numero&&j.motcle&&!(avance()+c>plafond()+.001);
  const tete=`<div class="lot"><p>${E(typeTxt[j.type]||'')} · ${E(finTxt(j))}</p><p class="big ${(j.lotTxt||'').length>26?'long':(j.lotTxt||'').length>13?'moy':''}">${E(j.lotTxt||(j.lot?eur(j.lot):'Lot à vérifier'))}</p></div>`;
  const nom=`<div><h3>${E(j.nom)}</h3><p class="mut">${E(j.org)}${j.minutes?`, environ ${j.minutes} min`:''}</p></div>`;
- if(ici&&u)return `<article class="carte">${tete}<div class="corps">${nom}${coller(j)}<p><b>C’est joué ?</b></p>${su?`<a class="go" data-suite="${E(j.id)}" data-suiv="${E(suiv.id)}" href="${E(su)}" target="_blank" rel="noopener">Oui, ouvrir le suivant</a><p class="mut">Suivant : ${E(suiv.nom)}, ${E(suiv.lotCourt||eur(suiv.lot))}</p>`:`<button class="go" data-joue="${E(j.id)}">Oui, c’est joué</button>`}
+ if(ici&&u)return `<article class="carte">${tete}<div class="corps">${nom}<p class="cons">${E(j.consigne)}</p>${coller(j)}<p><b>C’est joué ?</b></p>${su?`<a class="go" data-suite="${E(j.id)}" data-suiv="${E(suiv.id)}" href="${E(su)}" target="_blank" rel="noopener">Oui, ouvrir le suivant</a><p class="mut">Suivant : ${E(suiv.nom)}, ${E(suiv.lotCourt||eur(suiv.lot))}</p>`:`<button class="go" data-joue="${E(j.id)}">Oui, c’est joué</button>`}
  <div class="row">${su?`<button class="alt" data-joue="${E(j.id)}">Oui, je m’arrête</button>`:''}<button class="alt" data-passe="${E(j.id)}">Non, plus tard</button></div><div class="row"><button class="alt" data-gagne="${E(j.id)}">J’ai gagné !</button><a class="alt" href="${E(u)}" target="_blank" rel="noopener">Rouvrir le jeu</a></div>${souci(j)}</div></article>`;
- return `<article class="carte">${tete}<div class="corps">${nom}${quand(j)}<p>${E(j.consigne)}</p>${codes(j)}${avert(j)}${u&&!c?`<a class="go" data-ouvre="${E(j.id)}" href="${E(u)}" target="_blank" rel="noopener">Ouvrir le jeu</a><div class="row"><button class="alt" data-joue="${E(j.id)}">Déjà joué</button><button class="alt" data-passe="${E(j.id)}">Plus tard</button></div>`:(sms?`<a class="go" href="sms:${E(j.numero)}?body=${encodeURIComponent(j.motcle)}">Préparer le SMS, ${eur(j.coutSms)}</a>`:'')+actions(j,true)}${details(j)}${coller(j)}${souci(j)}</div></article>`}
+ return `<article class="carte">${tete}<div class="corps">${nom}${quand(j)}<p class="cons">${E(j.consigne)}</p>${codes(j)}${avert(j)}${u&&!c?`<a class="go" data-ouvre="${E(j.id)}" href="${E(u)}" target="_blank" rel="noopener">Ouvrir le jeu</a><div class="row"><button class="alt" data-joue="${E(j.id)}">Déjà joué</button><button class="alt" data-passe="${E(j.id)}">Plus tard</button></div>`:(sms?`<a class="go" href="sms:${E(j.numero)}?body=${encodeURIComponent(j.motcle)}">Préparer le SMS, ${eur(j.coutSms)}</a>`:'')+actions(j,true)}${details(j)}${coller(j)}${souci(j)}</div></article>`}
 function file(){
  const A=libres(),B=enFile().filter(j=>j.antenne).sort((a,b)=>(heures(a)[0]||'99').localeCompare(heures(b)[0]||'99')),t=lire('tour',{}),T=t.d===auj()&&t.m?t:null,ant=mode==='antenne';
  let q=ant?B:T?T.l.map(id=>A.find(j=>j.id===id)).filter(Boolean):A;const c=q.find(j=>j.id===cours());if(c)q=[c,...q.filter(j=>j!==c)];
@@ -255,12 +255,12 @@ function file(){
  const aPrep=PLAN.filter(p=>!FACULT.includes(p[0])&&!prepOk(p[0])),deb=S.jeux.filter(j=>['pret','verif'].includes(j.etat)&&ouvert(j)&&reste(j)>0&&verrou(j)).length;
  const prepa=pret.reglages&&aPrep.length&&!cours()&&!ant?`<button class="prepa" data-v="moi"><b>${deb?`${deb} jeu${deb>1?'x':''} à débloquer`:'Finis ta préparation'}</b><span>${aPrep.length} étape${aPrep.length>1?'s':''}</span></button>`:'';
  const fait=T?T.l.length-q.length:0,av=T&&!ant&&T.l.length?`<div class="av"><div class="jauge"><i style="width:${fait/T.l.length*100}%"></i></div><span>${fait} sur ${T.l.length}</span></div>`:'';
- $('deck').innerHTML=seg+prepa+av+(!pret.jeux?`<div class="carte vide"><p>${E(echec||'Chargement…')}</p></div>`:!j?`<div class="carte vide"><h3 style="font-size:24px">${T&&!ant&&A.length?'Tournée terminée':S.jeux.length?'Tout est fait pour aujourd’hui':'Aucun jeu pour l’instant'}</h3><p class="mut">${T&&!ant&&A.length?`Il reste ${A.length} jeu${A.length>1?'x':''} si tu as encore du temps.`:passes().length?`Tu en as passé ${passes().length}.`:'Les jeux quotidiens reviennent demain.'}</p>${T&&!ant&&A.length?'<button class="go" data-tour="5">Encore 5 minutes</button>':passes().length?'<button class="alt" data-remet>Reprendre ceux que j’ai passés</button>':''}</div>`:carte(j,q[1]));
+ $('deck').innerHTML=seg+prepa+av+(!pret.jeux?`<div class="carte vide"><p>${E(echec||'Chargement…')}</p></div>`:!j?`<div class="carte vide"><h3 style="font-size:24px">${T&&!ant&&A.length?'Tournée terminée':S.jeux.length?'Tout est fait pour aujourd’hui':'Aucun jeu pour l’instant'}</h3><p class="mut">${T&&!ant&&A.length?`Il reste ${A.length} jeu${A.length>1?'x':''} si tu as encore du temps.`:passes().length?`Tu en as passé ${passes().length}.`:'Les jeux quotidiens reviennent demain.'}</p>${T&&!ant&&A.length?'<button class="go" data-tour="5">Encore 5 minutes</button>':passes().length?'<button class="alt" data-remet>Reprendre ceux que j’ai passés</button>':''}</div>`:carte(j,q[1])+(passes().length?`<button class="alt" data-remet style="width:100%;margin-top:12px">Revoir ${passes().length>1?`les ${passes().length} jeux mis`:'le jeu mis'} de côté</button>`:''));
  const J=S.journal.find(x=>x.id==='main');$('mot').hidden=!(J&&J.texte);if(J&&J.texte)$('mot').innerHTML=`<p class="mut">Passage du ${jm(J.date)}</p><p>${E(J.texte)}</p>`;
  $('suiteT').hidden=q.length<2;$('suite').innerHTML=q.slice(1).map(ligne).join('');
 }
 const ligne=j=>`<details class="jeu" data-id="${E(j.id)}"><summary><b>${E(j.nom)}</b><strong>${E(j.lotCourt||eur(j.lot))}</strong><span>${E(j.org)}</span><span>${E(j.etat==='ecarte'?'Écarté':j.etat==='bloque'?'Info manquante':finTxt(j))}</span></summary><div class="in">
- ${j.raison?`<p class="warn">${E(j.raison)}</p>`:''}${quand(j)}<p>${E(j.consigne)}</p>${codes(j)}${regles(j)}
+ ${j.raison?`<p class="warn">${E(j.raison)}</p>`:''}${quand(j)}<p class="cons">${E(j.consigne)}</p>${codes(j)}${regles(j)}
  ${j.piege?`<p><b>À savoir :</b> ${E(j.piege)}</p>`:''}
  ${j.type==='sms'?`<p class="mut">Remboursement : ${j.delai?`à demander sous ${j.delai} jours`:'délai à vérifier'}${j.virement?`, virement en ${j.virement} jours environ`:''}. ${j.adresse?'Adresse connue.':'Adresse à trouver dans le règlement.'}</p>`:''}
  <p class="mut">Source : ${E(j.source)}. Fait ${faits(j)} fois sur ${j.cap||1} ${perTxt[j.capPer]||''}.</p>${avert(j)}${j.etat==='ecarte'?`<button class="alt" data-etat="verif" data-j="${E(j.id)}">Le remettre dans le jeu</button>`:actions(j)+`<button class="alt" data-etat="ecarte" data-j="${E(j.id)}">Ne plus me le proposer</button>`}</div></details>`;
@@ -299,7 +299,7 @@ function moi(){
  $('partage').checked=!!inf();
 }
 const coller=j=>{if(!['web','social'].includes(j.type))return'';const L=[['Prénom','m-pre'],['Nom','m-fam'],['E-mail','m-mail'],['Mobile','m-tel'],['Naissance','m-nais'],['Rue','m-rue'],['Code postal','m-cp'],['Ville','m-ville']].filter(x=>lire(x[1],''));
- return(j.commentaire?`<div class="coller"><button data-copie="${E(j.commentaire)}">Copier le commentaire proposé</button></div>`:'')+(j.type==='social'?'':L.length?`<details class="infos"><summary>Mes infos à coller</summary><div class="coller">${L.map(([n,k])=>`<button data-copie="${E(lire(k,''))}">${n}</button>`).join('')}</div></details>`:'')};
+ return(j.commentaire?`<div class="coller"><button data-copie="${E(j.commentaire)}">Copier : ${E(j.commentaire)}</button></div>`:'')+(j.type==='social'?'':L.length?`<details class="infos"><summary>Mes infos à coller</summary><div class="coller">${L.map(([n,k])=>`<button data-copie="${E(lire(k,''))}">${n}</button>`).join('')}</div></details>`:'')};
 const souci=j=>j.type==='sms'?'':`<details class="infos"><summary class="mut">Un problème avec ce jeu ?</summary><div class="coller"><button data-souci="lien" data-j="${E(j.id)}">Lien introuvable</button><button data-souci="fini" data-j="${E(j.id)}">Terminé</button><button data-souci="achat" data-j="${E(j.id)}">Achat demandé</button><button data-souci="non" data-j="${E(j.id)}">Pas pour moi</button></div></details>`;
 function rendre(){
  const o=[...document.querySelectorAll('details[data-id][open]')].map(d=>d.dataset.id);
@@ -373,7 +373,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.prep){regler({comptes:{...cpt(),[d.prep]:!cpt()[d.prep]}})}else if(d.vers)$(d.vers).scrollIntoView({behavior:'smooth'})
  else if(d.gagne){await jouer(d.gagne,b);aller('argent');$('g-jeu').value=d.gagne;$('gain').scrollIntoView();$('g-lot').focus()}else if(d.f){filtre=d.f;registre()}
  else if('copie'in d)copier(d.copie,(d.copie.length>30?'Adresse copiée.':d.copie+' copié.'));else if(d.joue)jouer(d.joue,b);
- else if(d.passe){if(cours()===d.passe)garder('encours',{});garder('passes',{d:auj(),l:[...passes(),d.passe]});file()}else if('remet'in d){garder('passes',{d:auj(),l:[]});file()}
+ else if(d.passe){if(cours()===d.passe)garder('encours',{});const p=d.passe;garder('passes',{d:auj(),l:[...passes(),p]});file();toast('Mis de côté jusqu’à demain.',()=>{garder('passes',{d:auj(),l:passes().filter(x=>x!==p)});file()})}else if('remet'in d){garder('passes',{d:auj(),l:[]});file()}
  else if(d.pdf)dossier(+d.pdf,b);else if(d.post){b.disabled=true;const x=dossiers[+d.post];if(await postee(x.j,x.ps)){dossiers=[];montrer()}else b.disabled=false}
  else if(d.lettre)lettre(d.lettre);else if(d.relance)lettre(null,d.relance);
  else if(d.recu){const x=S.demandes.find(q=>q.id===d.recu);await ecrire('maj','demandes',d.recu,{etat:'recue',recu:x.montant,recuLe:auj()})&&toast('Remboursement reçu.',()=>ecrire('maj','demandes',d.recu,{etat:'envoyee'}))}
